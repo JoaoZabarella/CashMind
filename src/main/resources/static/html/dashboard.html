@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashMind - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light-gray">
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/dashboard">CCashMind - Visão Geral</a>
+        <div class="d-flex align-items-center">
+            <span class="me-2">Olá, João!</span>
+            <div class="dropdown">
+                <a href="#" class="d-block link-dark text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="https://github.com/mdo.png" alt="mdo" width="32" height="32" class="rounded-circle">
+                </a>
+                <ul class="dropdown-menu text-small" aria-labelledby="dropdownUser1">
+                    <li><a class="dropdown-item" href="#">Configurações</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/">Sair</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid py-4">
+    <h2 class="mb-4">Dashboard</h2>
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3 rounded-4 dashboard-card-saldo">
+                <h5 class="card-title">Saldo Atual</h5>
+                <p class="h3 fw-bold">R$ <span th:text="${saldoAtual}">5.500,00</span></p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 rounded-4 dashboard-card-receitas">
+                <h5 class="card-title">Receitas</h5>
+                <p class="h3 fw-bold">R$ <span th:text="${receitasTotal}">2.800,00</span></p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 rounded-4 dashboard-card-despesas">
+                <h5 class="card-title">Despesas</h5>
+                <p class="h3 fw-bold">R$ <span th:text="${despesasTotal}">1.200,00</span></p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 rounded-4 dashboard-card-economia">
+                <h5 class="card-title">Economia do Mês</h5>
+                <p class="h3 fw-bold">R$ <span th:text="${economiaMes}">1.600,00</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-7">
+            <div class="card p-4 rounded-4">
+                <h5 class="card-title">Receitas x Despesas</h5>
+                <canvas id="receitasDespesasChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card p-4 rounded-4">
+                <h5 class="card-title">Últimas Movimentações</h5>
+                <ul class="list-group list-group-flush" th:each="movimentacao : ${ultimasMovimentacoes}">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div th:text="${movimentacao.descricao}">Salário</div>
+                        <span th:class="${movimentacao.tipo == 'Receita' ? 'text-success' : 'text-danger'}" th:text="'R$ ' + ${movimentacao.valor}">R$ 2.000</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-4">
+        <a href="/cadastrar" class="btn btn-primary me-2">Cadastrado</a>
+        <a href="/relatorios" class="btn btn-info">Relatórios</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Script para o gráfico de pizza (exemplo)
+    const ctx = document.getElementById('receitasDespesasChart').getContext('2d');
+    const myChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Moradia', 'Alimentação', 'Lazer'],
+            datasets: [{
+                data: [30, 40, 30],
+                backgroundColor: ['#6a82fb', '#56c2d6', '#f3b462'],
+            }]
+        }
+    });
+</script>
+</body>
+</html>
