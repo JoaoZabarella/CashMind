@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Movimentações - CashMind</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+            <div>
+                <h2 class="fw-bold mb-1">Movimentações</h2>
+                <p class="text-muted mb-0">Gerencie suas receitas e despesas</p>
+            </div>
+            <a th:href="@{/dashboard}" class="btn btn-outline-secondary bg-white">
+                <i class="fa-solid fa-arrow-left me-2"></i>Voltar
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Formulário -->
+            <div class="col-lg-4 fade-in delay-1">
+                <div class="chart-card">
+                    <h5 class="fw-bold mb-4">Nova Transação</h5>
+                    <form th:action="@{/transacoes}" th:object="${transacaoDTO}" method="post">
+                        <div class="mb-3">
+                            <label for="descricao" class="form-label fw-medium">Descrição</label>
+                            <input type="text" id="descricao" th:field="*{descricao}" class="form-control"
+                                placeholder="Ex: Compras Supermercado" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="valor" class="form-label fw-medium">Valor (R$)</label>
+                            <input type="number" id="valor" th:field="*{valor}" class="form-control" step="0.01" min="0"
+                                placeholder="0,00" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="data" class="form-label fw-medium">Data</label>
+                            <input type="date" id="data" th:field="*{data}" class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoria" class="form-label fw-medium">Categoria</label>
+                            <select id="categoria" th:field="*{categoriaId}" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nome}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tipo" class="form-label fw-medium">Tipo</label>
+                            <select id="tipo" th:field="*{tipo}" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                <option value="Receita">Receita</option>
+                                <option value="Despesa">Despesa</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="conta" class="form-label fw-medium">Conta</label>
+                            <select id="conta" th:field="*{contaId}" class="form-select" required>
+                                <option value="">Selecione...</option>
+                                <option th:each="conta : ${contas}" th:value="${conta.id}" th:text="${conta.nome}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa-solid fa-save me-2"></i>Salvar Transação
+                            </button>
+                            <button type="reset" class="btn btn-light">Limpar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabela -->
+            <div class="col-lg-8 fade-in delay-2">
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table class="table custom-table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th>Categoria</th>
+                                    <th>Tipo</th>
+                                    <th>Valor</th>
+                                    <th class="text-end">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="transacao : ${transacoes}">
+                                    <td th:text="${#temporals.format(transacao.data, 'dd/MM/yyyy')}">23/09/2025</td>
+                                    <td class="fw-medium" th:text="${transacao.descricao}">Aluguel</td>
+                                    <td><span class="badge bg-light text-dark border"
+                                            th:text="${transacao.categoria.nome}">Moradia</span></td>
+                                    <td>
+                                        <span
+                                            th:class="${transacao.tipo == 'Receita' ? 'badge badge-receita' : 'badge badge-despesa'}"
+                                            th:text="${transacao.tipo}">Despesa</span>
+                                    </td>
+                                    <td class="fw-bold"
+                                        th:text="'R$ ' + ${#numbers.formatDecimal(transacao.valor, 1, 'POINT', 2, 'COMMA')}">
+                                        R$ 1.500,00</td>
+                                    <td class="text-end">
+                                        <a th:href="@{/transacoes/{id}/excluir(id=${transacao.id})}"
+                                            class="text-danger fw-bold text-decoration-none">Excluir</a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(transacoes)}">
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <i class="fa-solid fa-inbox fa-2x mb-2 d-block"></i>
+                                        Nenhuma transação encontrada
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
