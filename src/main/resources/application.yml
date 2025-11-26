@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: cashmind
+  
+  datasource:
+    url: jdbc:mysql://localhost:3306/cashmind_db
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+  
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+logging:
+  level:
+    root: INFO
+    br.com.senacsp.cashmind: DEBUG
+    org.springframework.security: DEBUG

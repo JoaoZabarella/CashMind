@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout/base}">
+
+<head>
+    <title>Dashboard - CashMind</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+            <div>
+                <h2 class="fw-bold mb-1">Visão Geral</h2>
+                <p class="text-muted mb-0">Acompanhe suas finanças em tempo real</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/contas}" class="btn btn-outline-primary bg-white">
+                    <i class="fa-solid fa-building-columns me-2"></i>Contas
+                </a>
+                <a th:href="@{/transacoes}" class="btn btn-primary">
+                    <i class="fa-solid fa-plus me-2"></i>Nova Transação
+                </a>
+                <a th:href="@{/relatorios}" class="btn btn-outline-secondary bg-white">
+                    <i class="fa-solid fa-chart-pie me-2"></i>Relatórios
+                </a>
+            </div>
+        </div>
+
+        <!-- Cards de Resumo -->
+        <div class="row g-4 mb-4 fade-in delay-1">
+            <div class="col-md-3">
+                <div class="summary-card">
+                    <div class="summary-icon icon-blue">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <p class="summary-label">Saldo Atual</p>
+                    <h3 class="summary-value"
+                        th:text="'R$ ' + ${#numbers.formatDecimal(dados.saldoTotal, 1, 'POINT', 2, 'COMMA')}">R$
+                        5.500,00</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="summary-card">
+                    <div class="summary-icon icon-green">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                    </div>
+                    <p class="summary-label">Receitas</p>
+                    <h3 class="summary-value text-success"
+                        th:text="'R$ ' + ${#numbers.formatDecimal(dados.totalReceitas, 1, 'POINT', 2, 'COMMA')}">R$
+                        2.800,00</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="summary-card">
+                    <div class="summary-icon icon-red">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                    </div>
+                    <p class="summary-label">Despesas</p>
+                    <h3 class="summary-value text-danger"
+                        th:text="'R$ ' + ${#numbers.formatDecimal(dados.totalDespesas, 1, 'POINT', 2, 'COMMA')}">R$
+                        1.200,00</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="summary-card">
+                    <div class="summary-icon icon-pink">
+                        <i class="fa-solid fa-piggy-bank"></i>
+                    </div>
+                    <p class="summary-label">Economia do Mês</p>
+                    <h3 class="summary-value"
+                        th:text="'R$ ' + ${#numbers.formatDecimal(dados.economiaMes, 1, 'POINT', 2, 'COMMA')}">R$
+                        1.600,00</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos e Listas -->
+        <div class="row g-4 fade-in delay-2">
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <h5 class="fw-bold mb-4">Receitas x Despesas</h5>
+                    <div style="height: 300px; position: relative;">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Últimas Movimentações</h5>
+                        <a th:href="@{/transacoes}" class="text-decoration-none small fw-bold">Ver todas</a>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <tbody>
+                                <tr th:each="transacao : ${dados.ultimasTransacoes}">
+                                    <td width="50">
+                                        <div class="d-flex align-items-center justify-content-center rounded-circle"
+                                            style="width: 40px; height: 40px;"
+                                            th:classappend="${transacao.tipo == 'Receita' ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'}">
+                                            <i
+                                                th:class="${transacao.tipo == 'Receita' ? 'fa-solid fa-arrow-up' : 'fa-solid fa-arrow-down'}"></i>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${transacao.descricao}">Salário</div>
+                                        <div class="small text-muted" th:text="${transacao.categoria.nome}">Categoria
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-bold"
+                                        th:classappend="${transacao.tipo == 'Receita' ? 'text-success' : 'text-danger'}"
+                                        th:text="'R$ ' + ${#numbers.formatDecimal(transacao.valor, 1, 'POINT', 2, 'COMMA')}">
+                                        R$ 2.000,00
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script layout:fragment="scripts" th:inline="javascript">
+        // Dados do gráfico
+        /*<![CDATA[*/
+        const distribuicaoData = {
+            labels: /*[[${dados.distribuicaoPorCategoria.keySet()}]]*/[],
+            values: /*[[${dados.distribuicaoPorCategoria.values()}]]*/[]
+        };
+        /*]]>*/
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:src="@{/js/charts.js}"></script>
+</body>
+
+</html>

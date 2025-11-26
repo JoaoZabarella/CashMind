@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashMind - Login</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body class="login-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="login-card fade-in">
+                    <div class="text-center mb-4">
+                        <div
+                            class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 p-3 rounded-circle mb-3">
+                            <i class="fa-solid fa-wallet text-primary fa-2x"></i>
+                        </div>
+                        <h1 class="login-title">Bem-vindo de volta!</h1>
+                        <p class="login-subtitle">Acesse sua conta para gerenciar suas finanças</p>
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-danger d-flex align-items-center" role="alert">
+                        <i class="fa-solid fa-circle-exclamation me-2"></i>
+                        <div>Usuário ou senha inválidos.</div>
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-success d-flex align-items-center" role="alert">
+                        <i class="fa-solid fa-check-circle me-2"></i>
+                        <div>Você saiu com sucesso.</div>
+                    </div>
+                    <div th:if="${sucesso}" class="alert alert-success d-flex align-items-center" role="alert">
+                        <i class="fa-solid fa-check-circle me-2"></i>
+                        <div th:text="${sucesso}"></div>
+                    </div>
+
+                    <form th:action="@{/auth/signin}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-medium">E-mail</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fa-regular fa-envelope text-muted"></i>
+                                </span>
+                                <input type="text" id="username" name="username"
+                                    class="form-control border-start-0 ps-0" placeholder="seu@email.com" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-medium">Senha</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fa-solid fa-lock text-muted"></i>
+                                </span>
+                                <input type="password" id="password" name="password"
+                                    class="form-control border-start-0 ps-0" placeholder="••••••••" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3 shadow-sm">
+                            Entrar <i class="fa-solid fa-arrow-right ms-2"></i>
+                        </button>
+
+                        <div class="text-center mt-4">
+                            <p class="text-muted mb-2">Não tem uma conta?</p>
+                            <a th:href="@{/auth/register}" class="btn btn-outline-primary w-100">
+                                Criar Nova Conta
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
