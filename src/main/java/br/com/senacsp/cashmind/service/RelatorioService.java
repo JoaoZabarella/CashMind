@@ -100,11 +100,23 @@ public class RelatorioService {
                         String mesLabel = mesInicio.format(DateTimeFormatter.ofPattern("MMM", new Locale("pt", "BR")));
 
                         Map<String, BigDecimal> valores = new HashMap<>();
-                        valores.put("receitas", receitas);
-                        valores.put("despesas", despesas);
+                        valores.put("Receita", receitas);
+                        valores.put("Despesa", despesas);
 
                         evolucaoMensal.put(mesLabel, valores);
                 }
+
+                // Preparar dados para gráficos
+                List<String> chartLabels = new ArrayList<>(distribuicaoPorCategoria.keySet());
+                List<BigDecimal> chartValues = new ArrayList<>(distribuicaoPorCategoria.values());
+
+                List<String> evolucaoMeses = new ArrayList<>(evolucaoMensal.keySet());
+                List<BigDecimal> evolucaoReceitas = evolucaoMensal.values().stream()
+                                .map(m -> m.get("receitas"))
+                                .collect(Collectors.toList());
+                List<BigDecimal> evolucaoDespesas = evolucaoMensal.values().stream()
+                                .map(m -> m.get("despesas"))
+                                .collect(Collectors.toList());
 
                 return RelatorioDTO.builder()
                                 .transacoes(transacoes)
@@ -112,6 +124,11 @@ public class RelatorioService {
                                 .totalDespesas(totalDespesas)
                                 .distribuicaoPorCategoria(distribuicaoPorCategoria)
                                 .evolucaoMensal(evolucaoMensal)
+                                .chartLabels(chartLabels)
+                                .chartValues(chartValues)
+                                .evolucaoMeses(evolucaoMeses)
+                                .evolucaoReceitas(evolucaoReceitas)
+                                .evolucaoDespesas(evolucaoDespesas)
                                 .build();
         }
 

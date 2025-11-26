@@ -29,8 +29,14 @@ public class RelatorioController {
     @GetMapping
     public String index(Model model, Authentication authentication) {
         List<Categoria> categorias = categoriaService.listarTodas();
+        RelatorioFiltroDTO filtro = new RelatorioFiltroDTO();
+
+        // Carregar relatório do mês atual por padrão
+        RelatorioDTO relatorio = relatorioService.gerarRelatorio(filtro, authentication.getName());
+
         model.addAttribute("categorias", categorias);
-        model.addAttribute("filtro", new RelatorioFiltroDTO());
+        model.addAttribute("filtro", filtro);
+        model.addAttribute("relatorio", relatorio);
 
         return "relatorio/index";
     }

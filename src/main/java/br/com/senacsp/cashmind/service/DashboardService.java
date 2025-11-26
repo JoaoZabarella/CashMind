@@ -17,52 +17,59 @@ import java.util.stream.Collectors;
 @Service
 public class DashboardService {
 
-    @Autowired
-    private TransacaoRepository transacaoRepository;
+        @Autowired
+        private TransacaoRepository transacaoRepository;
 
-    @Autowired
-    private ContaRepository contaRepository;
+        @Autowired
+        private ContaRepository contaRepository;
 
-    public DashboardDTO obterDadosDashboard(String usuarioEmail) {
-        LocalDate inicioMes = LocalDate.now().withDayOfMonth(1);
-        LocalDate fimMes = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth());
+        public DashboardDTO obterDadosDashboard(String usuarioEmail) {
+                LocalDate inicioMes = LocalDate.now().withDayOfMonth(1);
+                LocalDate fimMes = LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth());
 
-        List<Transacao> transacoesMes = transacaoRepository
-                .findByContaUsuarioEmailAndDataBetween(usuarioEmail, inicioMes, fimMes);
+                List<Transacao> transacoesMes = transacaoRepository
+                                .findByContaUsuarioEmailAndDataBetween(usuarioEmail, inicioMes, fimMes);
 
-        BigDecimal totalReceitas = transacoesMes.stream()
-                .filter(t -> "Receita".equals(t.getTipo()))
-                .map(Transacao::getValor)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal totalReceitas = transacoesMes.stream()
+                                .filter(t -> "Receita".equals(t.getTipo()))
+                                .map(Transacao::getValor)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal totalDespesas = transacoesMes.stream()
-                .filter(t -> "Despesa".equals(t.getTipo()))
-                .map(Transacao::getValor)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal totalDespesas = transacoesMes.stream()
+                                .filter(t -> "Despesa".equals(t.getTipo()))
+                                .map(Transacao::getValor)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal saldoTotal = contaRepository.findByUsuarioEmail(usuarioEmail).stream()
-                .map(Conta::getValor)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal saldoTotal = contaRepository.findByUsuarioEmail(usuarioEmail).stream()
+                                .map(Conta::getValor)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal economiaMes = totalReceitas.subtract(totalDespesas);
+                BigDecimal economiaMes = totalReceitas.subtract(totalDespesas);
 
-        // Distribuição por categoria
-        Map<String, BigDecimal> distribuicaoPorCategoria = transacoesMes.stream()
-                .filter(t -> "Despesa".equals(t.getTipo()))
-                .collect(Collectors.groupingBy(
-                        t -> t.getCategoria().getNome(),
-                        Collectors.reducing(BigDecimal.ZERO, Transacao::getValor, BigDecimal::add)));
+                // Distribuição por categoria
+                Map<String, BigDecimal> distribuicaoPorCategoria = transacoesMes.stream()
+                                .filter(t -> "Despesa".equals(t.getTipo()))
+                                .collect(Collectors.groupingBy(
+                                                t -> t.getCategoria().getNome(),
+                                                Collectors.reducing(BigDecimal.ZERO, Transacao::getValor,
+                                                                BigDecimal::add)));
 
-        List<Transacao> ultimasTransacoes = transacaoRepository
-                .findTop10ByContaUsuarioEmailOrderByDataDesc(usuarioEmail);
+                List<Transacao> ultimasTransacoes = transacaoRepository
+                                .findTop10ByContaUsuarioEmailOrderByDataDesc(usuarioEmail);
 
-        return DashboardDTO.builder()
-                .saldoTotal(saldoTotal)
-                .totalReceitas(totalReceitas)
-                .totalDespesas(totalDespesas)
-                .economiaMes(economiaMes)
-                .distribuicaoPorCategoria(distribuicaoPorCategoria)
-                .ultimasTransacoes(ultimasTransacoes)
-                .build();
-    }
+                // Preparar dados para gráficos
+                List<String> chartLabels = new java.util.ArrayList<>(distribuicaoPorCategoria.keySet());
+                List<BigDecimal> chartValues = new java.util.ArrayList<>(distribuicaoPorCategoria.values());
+
+                return DashboardDTO.builder()
+                                .saldoTotal(saldoTotal)
+                                .totalReceitas(totalReceitas)
+                                .totalDespesas(totalDespesas)
+                                .economiaMes(economiaMes)
+                                .distribuicaoPorCategoria(distribuicaoPorCategoria)
+                                .ultimasTransacoes(ultimasTransacoes)
+                                .chartLabels(chartLabels)
+                                .chartValues(chartValues)
+                                .build();
+        }
 }
