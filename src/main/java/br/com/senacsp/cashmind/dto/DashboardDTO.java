@@ -17,4 +17,8 @@ public class DashboardDTO {
     private BigDecimal economiaMes;
     private Map<String, BigDecimal> distribuicaoPorCategoria;
     private List<Transacao> ultimasTransacoes;
+
+    // Campos auxiliares para gráficos
+    private List<String> chartLabels;
+    private List<BigDecimal> chartValues;
 }

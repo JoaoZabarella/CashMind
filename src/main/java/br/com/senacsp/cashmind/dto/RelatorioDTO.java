@@ -16,4 +16,11 @@ public class RelatorioDTO {
     private BigDecimal totalDespesas;
     private Map<String, BigDecimal> distribuicaoPorCategoria;
     private Map<String, Map<String, BigDecimal>> evolucaoMensal;
+
+    // Campos auxiliares para gráficos
+    private List<String> chartLabels;
+    private List<BigDecimal> chartValues;
+    private List<String> evolucaoMeses;
+    private List<BigDecimal> evolucaoReceitas;
+    private List<BigDecimal> evolucaoDespesas;
 }
